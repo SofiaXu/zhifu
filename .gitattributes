@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.sh text eol=lf
+scripts/zhifu-wsl text eol=lf
+*.md text eol=lf
+*.rs text eol=lf
+skills/manifest.json text eol=lf

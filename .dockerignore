@@ -1,0 +1,14 @@
+**
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!scripts/semantic.py
+!crates/
+!crates/**
+!web/
+!web/**
+web/dist
+web/node_modules
+web/test-results
+web/playwright-report
+**/.env*

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -eu
+root=$(readlink -f "$HOME/.zhifu")
+exe="$(dirname "$root")/.local/bin/zhifu.exe"
+[[ -x $exe ]] || { echo 'Windows bridge unavailable. Check WSL interop and Windows installation.' >&2; exit 1; }
+export ZHIFU_BRIDGE_CWD="$PWD"
+export WSLENV="ZHIFU_BRIDGE_CWD/p:ZHIFU_MAINTENANCE:${WSLENV:-}"
+args=()
+nextpath=0
+pos=0
+for arg in "$@"; do
+  ((++pos))
+  if ((nextpath)) || [[ $pos == 4 && $1 == project && $2 == allow ]]; then
+    arg=$(wslpath -w "$(realpath -m -- "$arg")")
+    nextpath=0
+  else
+    case "$arg" in --file|--attach|--home|--to|--path) nextpath=1;; esac
+  fi
+  args+=("$arg")
+done
+exec "$exe" --home "$(wslpath -w "$root")" "${args[@]}"

@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zhifu
+      POSTGRES_DB: zhifu
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run sh scripts/configure.sh}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zhifu -d zhifu"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ZHIFU_BIND:-127.0.0.1:8080}:8080"
+    environment:
+      DATABASE_URL: postgres://zhifu:${POSTGRES_PASSWORD}@db:5432/zhifu
+      ZHIFU_ADMIN_PASSWORD: ${ZHIFU_ADMIN_PASSWORD:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  database:
